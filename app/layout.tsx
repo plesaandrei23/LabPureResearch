@@ -6,6 +6,7 @@ import { ThemeProvider, THEME_INIT_SCRIPT } from '@/components/ThemeProvider'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import PageChrome from '@/components/PageChrome'
+import AgeGate, { AGE_GATE_INIT_SCRIPT } from '@/components/AgeGate'
 
 // Archivo: grotesque built for dense print catalogues and instrument panels.
 // Azeret Mono: squared technical mono — carries every measured quantity.
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: AGE_GATE_INIT_SCRIPT }} />
       </head>
       <body className="text-ink flex min-h-full flex-col">
         <div hidden dangerouslySetInnerHTML={{ __html: DIRECTION_CONTRACT }} />
@@ -105,6 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Footer />
             </div>
           </CartProvider>
+          <AgeGate />
         </ThemeProvider>
       </body>
     </html>
