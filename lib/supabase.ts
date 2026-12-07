@@ -98,6 +98,8 @@ export type Database = {
           shipping_city: string | null
           shipping_county: string | null
           shipping_postal: string | null
+          delivery_method: string
+          easybox_locker_id: string | null
           shipping_phone: string | null
           notes: string | null
           created_at: string
@@ -114,6 +116,8 @@ export type Database = {
           shipping_city?: string | null
           shipping_county?: string | null
           shipping_postal?: string | null
+          delivery_method?: string
+          easybox_locker_id?: string | null
           shipping_phone?: string | null
           notes?: string | null
           created_at?: string
@@ -128,6 +132,8 @@ export type Database = {
           shipping_city?: string | null
           shipping_county?: string | null
           shipping_postal?: string | null
+          delivery_method?: string
+          easybox_locker_id?: string | null
           shipping_phone?: string | null
           notes?: string | null
           updated_at?: string

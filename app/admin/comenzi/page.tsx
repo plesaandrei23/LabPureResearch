@@ -167,7 +167,12 @@ export default async function AdminComenziPage({
                   <div className="sm:col-span-2">
                     <dt className="inline text-muted-fg">Adresă: </dt>
                     <dd className="inline text-foreground">
-                      {order.shipping_address}, {order.shipping_city}, jud. {order.shipping_county} {order.shipping_postal}
+                      {order.delivery_method === 'easybox' && (
+                        <span className="mr-1.5 inline-block rounded-[2px] bg-[var(--accent)]/15 border border-[var(--accent)]/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)] align-middle">
+                          Easybox
+                        </span>
+                      )}
+                      {[order.shipping_address?.replace(/^Easybox: /, ''), order.shipping_city, order.shipping_county && `jud. ${order.shipping_county}`, order.shipping_postal].filter(Boolean).join(', ')}
                     </dd>
                   </div>
                   {order.notes && (

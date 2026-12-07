@@ -75,6 +75,7 @@ interface DbOrder {
   shipping_city: string | null
   shipping_county: string | null
   shipping_postal: string | null
+  delivery_method: string | null
   total_amount: number
   created_at: string
 }
@@ -93,6 +94,16 @@ function itemsHtml(items: DbItem[]) {
     .join('')
 }
 
+function deliveryHtml(o: DbOrder) {
+  const place = [o.shipping_address, o.shipping_city, o.shipping_county && `jud. ${o.shipping_county}`, o.shipping_postal]
+    .filter(Boolean)
+    .map(v => escapeHtml(v as string))
+    .join(', ')
+  return o.delivery_method === 'easybox'
+    ? `<strong>Livrare:</strong> Easybox</p><p><strong>Adresă easybox:</strong> ${place.replace(/^Easybox: /, '')}`
+    : `<strong>Livrare:</strong> Curier la adresă</p><p><strong>Adresă:</strong> ${place}`
+}
+
 function buildAdminHtml(o: DbOrder, items: DbItem[], shortId: string) {
   return `
     <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
@@ -100,7 +111,7 @@ function buildAdminHtml(o: DbOrder, items: DbItem[], shortId: string) {
       <p><strong>Client:</strong> ${escapeHtml(o.shipping_name)}</p>
       <p><strong>Email:</strong> ${escapeHtml(o.shipping_email)}</p>
       <p><strong>Telefon:</strong> ${escapeHtml(o.shipping_phone)}</p>
-      <p><strong>Adresă:</strong> ${escapeHtml(o.shipping_address)}, ${escapeHtml(o.shipping_city)}, jud. ${escapeHtml(o.shipping_county)}, ${escapeHtml(o.shipping_postal)}</p>
+      <p>${deliveryHtml(o)}</p>
       <h3 style="margin-top:24px">Produse comandate</h3>
       <table style="width:100%;border-collapse:collapse">
         <thead>
@@ -137,7 +148,7 @@ function buildCustomerHtml(o: DbOrder, items: DbItem[], shortId: string) {
         <tbody>${itemsHtml(items)}</tbody>
       </table>
       <p style="font-size:18px;font-weight:bold;margin-top:16px">Total: ${Number(o.total_amount).toFixed(2)} RON</p>
-      <p><strong>Adresă livrare:</strong> ${escapeHtml(o.shipping_address)}, ${escapeHtml(o.shipping_city)}, jud. ${escapeHtml(o.shipping_county)}, ${escapeHtml(o.shipping_postal)}</p>
+      <p>${deliveryHtml(o)}</p>
       <p>Te vom contacta la numărul <strong>${escapeHtml(o.shipping_phone)}</strong> pentru confirmare.</p>
       <hr style="margin:24px 0;border:none;border-top:1px solid #e5e7eb"/>
       <p style="color:#9ca3af;font-size:12px">PeptideResearch.ro – Exclusiv pentru cercetare în laborator. Nu este destinat consumului uman.</p>
@@ -192,7 +203,7 @@ export async function POST(req: NextRequest) {
   const { data: order, error: orderError } = await supabase
     .from('orders')
     .select(
-      'id, shipping_name, shipping_email, shipping_phone, shipping_address, shipping_city, shipping_county, shipping_postal, total_amount, created_at',
+      'id, shipping_name, shipping_email, shipping_phone, shipping_address, shipping_city, shipping_county, shipping_postal, delivery_method, total_amount, created_at',
     )
     .eq('id', orderId)
     .single<DbOrder>()

@@ -7,6 +7,8 @@ import { useCart } from '@/components/CartProvider'
 import { createClient } from '@/lib/supabase'
 import { JUDETE, ORASE } from '@/lib/ro-geo'
 
+type Delivery = 'curier' | 'easybox'
+
 type FormState = {
   full_name: string
   email: string
@@ -15,6 +17,8 @@ type FormState = {
   county: string
   city: string
   postal_code: string
+  easybox_name: string
+  easybox_address: string
   notes: string
 }
 
@@ -24,14 +28,19 @@ const PHONE_RE = /^(\+40|0)[0-9]{9}$/
 const POSTAL_RE = /^[0-9]{6}$/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-function validate(form: FormState): Errors {
+function validate(form: FormState, delivery: Delivery): Errors {
   const e: Errors = {}
   if (!form.full_name.trim() || form.full_name.trim().length < 3) e.full_name = 'Minim 3 caractere.'
   if (!EMAIL_RE.test(form.email)) e.email = 'Adresă de email invalidă.'
   if (!PHONE_RE.test(form.phone.replace(/\s/g, ''))) e.phone = 'Format valid: 07xxxxxxxx sau +40xxxxxxxxx'
-  if (!form.address.trim() || form.address.trim().length < 5) e.address = 'Adresa trebuie să aibă minim 5 caractere.'
   if (!form.county) e.county = 'Selectează județul.'
   if (!form.city.trim()) e.city = 'Completează localitatea.'
+  if (delivery === 'easybox') {
+    if (form.easybox_name.trim().length < 3) e.easybox_name = 'Completează numele easybox-ului.'
+    if (form.easybox_address.trim().length < 5) e.easybox_address = 'Adresa easybox-ului trebuie să aibă minim 5 caractere.'
+    return e
+  }
+  if (!form.address.trim() || form.address.trim().length < 5) e.address = 'Adresa trebuie să aibă minim 5 caractere.'
   if (!POSTAL_RE.test(form.postal_code.trim())) e.postal_code = 'Codul poștal trebuie să aibă exact 6 cifre.'
   return e
 }
@@ -46,10 +55,11 @@ export default function CheckoutPage() {
   const [userId, setUserId] = useState<string | null>(null)
   const [errors, setErrors] = useState<Errors>({})
   const [touched, setTouched] = useState<Partial<Record<keyof FormState, boolean>>>({})
+  const [delivery, setDelivery] = useState<Delivery>('curier')
 
   const [form, setForm] = useState<FormState>({
     full_name: '', email: '', phone: '', address: '',
-    county: '', city: '', postal_code: '', notes: '',
+    county: '', city: '', postal_code: '', easybox_name: '', easybox_address: '', notes: '',
   })
 
   useEffect(() => {
@@ -78,14 +88,14 @@ export default function CheckoutPage() {
     const { name, value } = e.target
     setForm(f => ({ ...f, [name]: value, ...(name === 'county' ? { city: '' } : {}) }))
     if (touched[name as keyof FormState]) {
-      setErrors(prev => ({ ...prev, [name]: validate({ ...form, [name]: value })[name as keyof FormState] }))
+      setErrors(prev => ({ ...prev, [name]: validate({ ...form, [name]: value }, delivery)[name as keyof FormState] }))
     }
   }
 
   function handleBlur(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name } = e.target
     setTouched(t => ({ ...t, [name]: true }))
-    setErrors(prev => ({ ...prev, [name]: validate(form)[name as keyof FormState] }))
+    setErrors(prev => ({ ...prev, [name]: validate(form, delivery)[name as keyof FormState] }))
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -93,7 +103,7 @@ export default function CheckoutPage() {
     setSubmitError('')
     const allTouched = Object.fromEntries(Object.keys(form).map(k => [k, true])) as typeof touched
     setTouched(allTouched)
-    const errs = validate(form)
+    const errs = validate(form, delivery)
     setErrors(errs)
     if (Object.keys(errs).length > 0) return
     if (items.length === 0) { setSubmitError('Coșul tău este gol.'); return }
@@ -101,6 +111,14 @@ export default function CheckoutPage() {
     setLoading(true)
     try {
       const orderId = crypto.randomUUID()
+      const shipping = delivery === 'easybox'
+        ? {
+            address: `Easybox: ${form.easybox_name.trim()} — ${form.easybox_address.trim()}`.slice(0, 300),
+            city: form.city,
+            county: form.county,
+            postal: null,
+          }
+        : { address: form.address, city: form.city, county: form.county, postal: form.postal_code }
 
       const { error: orderErr } = await supabase
         .from('orders')
@@ -112,10 +130,11 @@ export default function CheckoutPage() {
           shipping_name: form.full_name,
           shipping_email: form.email,
           shipping_phone: form.phone.replace(/\s/g, ''),
-          shipping_address: form.address,
-          shipping_city: form.city,
-          shipping_county: form.county,
-          shipping_postal: form.postal_code,
+          shipping_address: shipping.address,
+          shipping_city: shipping.city,
+          shipping_county: shipping.county,
+          shipping_postal: shipping.postal,
+          delivery_method: delivery,
           notes: form.notes || null,
         })
 
@@ -143,10 +162,8 @@ export default function CheckoutPage() {
             name: form.full_name,
             email: form.email,
             phone: form.phone,
-            address: form.address,
-            city: form.city,
-            county: form.county,
-            postal: form.postal_code,
+            ...shipping,
+            delivery_method: delivery,
           },
         }),
       })
@@ -234,6 +251,37 @@ export default function CheckoutPage() {
               </div>
 
               <div className="sm:col-span-2">
+                <label className={labelClass}>Metodă de livrare *</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup">
+                  {([
+                    { id: 'curier', title: 'Curier la adresă', desc: 'Livrare la ușă, în 1–3 zile lucrătoare' },
+                    { id: 'easybox', title: 'Easybox', desc: 'Ridici coletul non-stop din locker' },
+                  ] as const).map(opt => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={delivery === opt.id}
+                      onClick={() => setDelivery(opt.id)}
+                      className={`text-left rounded-md border p-4 transition-colors ${
+                        delivery === opt.id
+                          ? 'border-[var(--accent)] bg-[var(--accent)]/10'
+                          : 'border-[var(--border)] bg-[var(--surface)]/40 hover:border-[var(--accent)]/50'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <span className={`h-3.5 w-3.5 rounded-[2px] border-2 flex-shrink-0 ${
+                          delivery === opt.id ? 'border-[var(--accent)] bg-[var(--accent)] shadow-[inset_0_0_0_2px_var(--surface)]' : 'border-[var(--border)]'
+                        }`} />
+                        {opt.title}
+                      </span>
+                      <span className="block text-xs text-muted-fg mt-1 pl-5.5">{opt.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="sm:col-span-2">
                 <label className={labelClass}>Țară</label>
                 <input value="România" readOnly
                   className="w-full rounded-md border border-[var(--border)] bg-[var(--surface-2)]/40 px-3.5 py-2.5 text-sm text-muted-fg cursor-not-allowed" />
@@ -260,6 +308,22 @@ export default function CheckoutPage() {
                 {touched.city && errors.city && <p className={errClass}>{errors.city}</p>}
               </div>
 
+              {delivery === 'easybox' ? (
+                <>
+                  <div className="sm:col-span-2">
+                    <label className={labelClass}>Nume easybox *</label>
+                    <input name="easybox_name" value={form.easybox_name} onChange={handleChange} onBlur={handleBlur}
+                      className={inputClass('easybox_name')} placeholder="ex. easybox Kaufland Mărăști" />
+                    {touched.easybox_name && errors.easybox_name && <p className={errClass}>{errors.easybox_name}</p>}
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className={labelClass}>Adresă easybox *</label>
+                    <input name="easybox_address" value={form.easybox_address} onChange={handleChange} onBlur={handleBlur}
+                      className={inputClass('easybox_address')} placeholder="Str. Exemplu nr. 10" />
+                    {touched.easybox_address && errors.easybox_address && <p className={errClass}>{errors.easybox_address}</p>}
+                  </div>
+                </>
+              ) : (<>
               <div className="sm:col-span-2">
                 <label className={labelClass}>Adresă *</label>
                 <input name="address" value={form.address} onChange={handleChange} onBlur={handleBlur}
@@ -273,6 +337,7 @@ export default function CheckoutPage() {
                   className={inputClass('postal_code')} placeholder="400000" maxLength={6} />
                 {touched.postal_code && errors.postal_code && <p className={errClass}>{errors.postal_code}</p>}
               </div>
+              </>)}
 
               <div className="sm:col-span-2">
                 <label className={labelClass}>Observații (opțional)</label>
