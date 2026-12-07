@@ -101,7 +101,7 @@ export default async function AdminComenziPage({
             Comenzi
           </h1>
           {counts.in_asteptare > 0 && (
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${STATUS_TINT.in_asteptare}`}>
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-[2px] text-[11px] font-semibold border ${STATUS_TINT.in_asteptare}`}>
               {counts.in_asteptare} în așteptare
             </span>
           )}
@@ -140,7 +140,7 @@ export default async function AdminComenziPage({
                 {/* Header: shortId + status + date */}
                 <div className="flex flex-wrap items-center gap-2 mb-3">
                   <span className="font-mono font-bold text-foreground text-sm">#{shortId}</span>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${STATUS_TINT[order.status]}`}>
+                  <span className={`px-2.5 py-0.5 rounded-[2px] text-[10px] font-semibold border ${STATUS_TINT[order.status]}`}>
                     {STATUS_LABEL[order.status] ?? order.status}
                   </span>
                   <span className="ml-auto text-xs text-muted-fg font-[family-name:var(--font-roboto-mono,monospace)]">

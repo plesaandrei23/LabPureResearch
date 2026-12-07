@@ -14,7 +14,7 @@ interface Props {
 type Variant = 'accent' | 'accent2' | 'success' | 'destructive'
 
 const VARIANT_CLASS: Record<Variant, string> = {
-  accent:      'bg-[var(--accent)]      text-[var(--accent-fg)] hover:brightness-110 glow-accent',
+  accent:      'bg-[var(--accent)]      text-[var(--accent-fg)] hover:brightness-110',
   accent2:     'bg-[var(--accent-2)]    text-white              hover:brightness-110',
   success:     'bg-[var(--success)]     text-white              hover:brightness-110',
   destructive: 'bg-[var(--destructive)] text-white              hover:brightness-110',
@@ -66,7 +66,7 @@ export default function OrderActions({ orderId, currentStatus, customerEmail, cu
           key={a.next}
           onClick={() => update(a.next)}
           disabled={!!loading}
-          className={`flex-1 sm:flex-initial min-w-[120px] px-4 py-2 rounded-full text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed ${VARIANT_CLASS[a.variant]}`}
+          className={`flex-1 sm:flex-initial min-w-[120px] px-4 py-2 rounded-[2px] text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed ${VARIANT_CLASS[a.variant]}`}
         >
           {loading === a.next ? 'Se actualizează…' : a.label}
         </button>

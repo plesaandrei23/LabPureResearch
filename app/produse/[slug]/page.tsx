@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createServerSupabase } from '@/lib/supabase-server'
 import AddToCartButton from './AddToCartButton'
+import { formatPurity, displayName } from '@/lib/format'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProduct(slug)
   if (!product) return { title: 'Produs negăsit' }
   return {
-    title: product.name,
+    title: displayName(product.name),
     description: product.short_desc ?? product.description ?? undefined,
   }
 }
@@ -33,86 +34,134 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProduct(slug)
   if (!product) notFound()
 
+  const purity = formatPurity(product.purity)
+  const outOfStock = product.stock === 0
+  const isKit = /\bkit\b/i.test(product.name)
+
   return (
-    <div className="relative max-w-7xl mx-auto pt-28 pb-12 px-4 sm:px-6 lg:px-8">
-      <nav className="flex mb-8 text-sm text-muted-fg font-[family-name:var(--font-roboto-mono)]">
-        <Link href="/" className="hover:text-[var(--accent)] transition-colors">Acasă</Link>
-        <span className="mx-2 opacity-50">/</span>
-        <Link href="/produse" className="hover:text-[var(--accent)] transition-colors">Produse</Link>
-        <span className="mx-2 opacity-50">/</span>
-        <span className="text-foreground font-medium">{product.name}</span>
+    <div className="mx-auto w-full max-w-[1400px] px-5 pt-24 pb-24 sm:px-8 lg:px-10 lg:pt-28">
+      <nav aria-label="Firimituri" className="label flex items-center gap-2 py-4">
+        <Link href="/" className="hover:text-signal transition-colors">
+          Acasă
+        </Link>
+        <span aria-hidden className="text-rule-2">
+          /
+        </span>
+        <Link href="/produse" className="hover:text-signal transition-colors">
+          Produse
+        </Link>
+        <span aria-hidden className="text-rule-2">
+          /
+        </span>
+        <span className="text-ink">{displayName(product.name)}</span>
       </nav>
 
-      <div className="lg:grid lg:grid-cols-2 lg:gap-12">
-        <div className="liquid-glass relative overflow-hidden flex items-center justify-center" style={{ minHeight: '420px' }}>
-          {product.image_url ? (
-            <Image
-              src={product.image_url}
-              alt={product.name}
-              fill
-              className="object-contain p-10"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              priority
-            />
-          ) : (
-            <svg className="h-24 w-24 text-muted-fg opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={0.8} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-            </svg>
-          )}
-        </div>
-
-        <div className="mt-8 lg:mt-0">
-          {product.category && (
-            <span className="liquid-glass liquid-glass-pill inline-block text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)] px-3 py-1 mb-4 font-[family-name:var(--font-roboto-mono)]">
-              {product.category}
-            </span>
-          )}
-
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground font-[family-name:var(--font-exo)] leading-tight">
-            {product.name}
-          </h1>
-
-          <div className="mt-6 flex items-baseline gap-3">
-            <span className="text-3xl font-bold text-foreground font-[family-name:var(--font-roboto-mono)]">
-              {product.price.toFixed(2)}
-            </span>
-            <span className="text-sm text-muted-fg font-[family-name:var(--font-roboto-mono)]">RON</span>
-            {product.stock > 0 ? (
-              <span className="ml-auto text-xs font-semibold uppercase tracking-wider text-[var(--success)]">În stoc</span>
+      <div className="border-rule-2 grid grid-cols-12 border-t pt-0">
+        {/* specimen */}
+        <div className="border-rule col-span-12 border-b lg:col-span-6 lg:border-r lg:border-b-0">
+          <div className="tab">
+            <span>{product.category || 'Peptidă'}</span>
+            <span className="ml-auto">{outOfStock ? 'Epuizat' : 'În stoc'}</span>
+          </div>
+          <div className="bg-plate relative aspect-square">
+            {product.image_url ? (
+              <Image
+                src={product.image_url}
+                alt={product.name}
+                fill
+                className="object-contain mix-blend-multiply p-10"
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                priority
+              />
             ) : (
-              <span className="ml-auto text-xs font-semibold uppercase tracking-wider text-[var(--destructive)]">Stoc epuizat</span>
+              <div className="text-plate-ink flex h-full items-center justify-center">
+                <svg
+                  className="h-16 w-16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="0.8"
+                  aria-hidden
+                >
+                  <path d="M9 2h6M10 2v5.2L5.6 18.4A2.4 2.4 0 0 0 7.8 22h8.4a2.4 2.4 0 0 0 2.2-3.6L14 7.2V2" />
+                  <path d="M7.4 14h9.2" />
+                </svg>
+              </div>
             )}
           </div>
+        </div>
 
-          {product.purity && (
-            <p className="mt-2 text-sm text-muted-fg font-[family-name:var(--font-roboto-mono)]">
-              Puritate · <strong className="text-foreground">{product.purity}</strong>
-            </p>
+        {/* record */}
+        <div className="col-span-12 px-0 lg:col-span-6 lg:pl-10">
+          <h1 className="display mt-6 text-[clamp(1.9rem,4vw,3rem)] lg:mt-2">
+            {displayName(product.name)}
+          </h1>
+
+          <dl className="mt-8 max-w-[36rem]">
+            <div className="spec-row">
+              <dt className="field pt-1">Preț</dt>
+              <dd className="flex items-baseline gap-1.5">
+                <span className="value text-[1.75rem] leading-none font-semibold">
+                  {product.price.toFixed(2)}
+                </span>
+                <span className="text-ink-3 text-[0.75rem] font-medium">RON</span>
+              </dd>
+            </div>
+            {/* Always rendered. Purity is the field this site exists to sell,
+                so a lot without a recorded figure ships a visible em-dash, not
+                a silently missing row. */}
+            <div className="spec-row">
+              <dt className="field pt-1">Puritate</dt>
+              <dd className="value text-[1.0625rem] font-semibold">
+                {purity ? `${purity} HPLC` : '—'}
+              </dd>
+            </div>
+            <div className="spec-row">
+              <dt className="field pt-1">Disponibilitate</dt>
+              <dd
+                className={`value text-[1.0625rem] font-semibold ${
+                  outOfStock ? 'text-[var(--destructive)]' : ''
+                }`}
+              >
+                {outOfStock ? 'Stoc epuizat' : `${product.stock} în stoc`}
+              </dd>
+            </div>
+            <div className="spec-row">
+              <dt className="field pt-1">Formă</dt>
+              <dd className="text-[0.9375rem]">Pulbere liofilizată, flacon steril</dd>
+            </div>
+            {/* Only products actually sold as kits carry the kit contents.
+                Asserting bacteriostatic water and syringes for a plain blend
+                is a build-authored claim about what is in the box. */}
+            {isKit && (
+              <div className="spec-row">
+                <dt className="field pt-1">Conținut kit</dt>
+                <dd className="text-[0.9375rem]">
+                  <ul className="space-y-1">
+                    <li>Peptidă liofilizată (doza indicată)</li>
+                    <li>Apă bacteriostatică 3 ml</li>
+                    <li>Seringi de reconstituire</li>
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          {product.description && (
+            <div className="border-rule text-ink-2 mt-8 border-t pt-6 text-[0.9375rem] leading-relaxed">
+              {product.description}
+            </div>
           )}
-
-          <div className="liquid-glass mt-6 p-5">
-            <p className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-              <span className="inline-flex items-center justify-center h-6 w-6 rounded-md bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-[var(--accent)]">
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-              </span>
-              Kit Complet — ce include
-            </p>
-            <ul className="text-sm text-muted-fg space-y-2 pl-2">
-              <li className="flex gap-2"><span className="text-[var(--accent)]">·</span> Peptidă liofilizată (doza indicată)</li>
-              <li className="flex gap-2"><span className="text-[var(--accent)]">·</span> Apă bacteriostatică 3ml</li>
-              <li className="flex gap-2"><span className="text-[var(--accent)]">·</span> Seringi de reconstituire</li>
-            </ul>
-          </div>
-
-          <div className="mt-6 text-base text-muted-fg leading-relaxed">
-            {product.description}
-          </div>
 
           <AddToCartButton product={product} />
         </div>
       </div>
+
+      <p className="bg-hazard text-hazard-ink mt-10 px-4 py-3 text-[0.8125rem] leading-snug font-medium">
+        <span className="font-bold tracking-wide uppercase">Avertisment:</span> Produs
+        destinat exclusiv cercetării în laborator. Nu este destinat consumului uman.
+        Minim 18 ani.
+      </p>
     </div>
   )
 }

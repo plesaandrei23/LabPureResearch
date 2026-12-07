@@ -72,9 +72,9 @@ export default function OrdersToolbar({ total, page, pageSize, status, sort, q, 
             <button
               key={opt.value}
               onClick={() => push({ status: opt.value, page: 1 })}
-              className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              className={`whitespace-nowrap px-3.5 py-1.5 rounded-[2px] text-xs font-semibold transition-all ${
                 active
-                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] glow-accent'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                   : 'liquid-glass text-foreground hover:text-[var(--accent)]'
               }`}
             >
@@ -100,14 +100,14 @@ export default function OrdersToolbar({ total, page, pageSize, status, sort, q, 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Caută după nume, email sau ID..."
-            className="w-full pl-9 pr-3 py-2 rounded-full bg-[var(--surface)] border border-[var(--border)] text-sm text-foreground placeholder:text-muted-fg/70 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)] transition-colors"
+            className="w-full pl-9 pr-3 py-2 rounded-[2px] bg-[var(--surface)] border border-[var(--border)] text-sm text-foreground placeholder:text-muted-fg/70 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)] transition-colors"
           />
         </div>
 
         <select
           value={sort}
           onChange={(e) => push({ sort: e.target.value, page: 1 })}
-          className="px-3 py-2 rounded-full bg-[var(--surface)] border border-[var(--border)] text-sm text-foreground focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)] transition-colors"
+          className="px-3 py-2 rounded-[2px] bg-[var(--surface)] border border-[var(--border)] text-sm text-foreground focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--ring)] transition-colors"
         >
           <option value="newest">Cele mai noi</option>
           <option value="oldest">Cele mai vechi</option>
@@ -130,7 +130,7 @@ export default function OrdersToolbar({ total, page, pageSize, status, sort, q, 
           <button
             onClick={() => push({ page: Math.max(1, page - 1) })}
             disabled={page <= 1}
-            className="px-4 py-1.5 rounded-full liquid-glass text-sm font-medium text-foreground disabled:opacity-40 disabled:cursor-not-allowed hover:text-[var(--accent)] transition-colors"
+            className="px-4 py-1.5 rounded-[2px] liquid-glass text-sm font-medium text-foreground disabled:opacity-40 disabled:cursor-not-allowed hover:text-[var(--accent)] transition-colors"
           >
             ← Anterior
           </button>
@@ -140,7 +140,7 @@ export default function OrdersToolbar({ total, page, pageSize, status, sort, q, 
           <button
             onClick={() => push({ page: Math.min(totalPages, page + 1) })}
             disabled={page >= totalPages}
-            className="px-4 py-1.5 rounded-full liquid-glass text-sm font-medium text-foreground disabled:opacity-40 disabled:cursor-not-allowed hover:text-[var(--accent)] transition-colors"
+            className="px-4 py-1.5 rounded-[2px] liquid-glass text-sm font-medium text-foreground disabled:opacity-40 disabled:cursor-not-allowed hover:text-[var(--accent)] transition-colors"
           >
             Următor →
           </button>

@@ -3,7 +3,7 @@ import Link from 'next/link'
 export default function ConfirmarePage() {
   return (
     <div className="max-w-lg mx-auto pt-32 pb-24 px-4 text-center">
-      <div className="mx-auto h-16 w-16 rounded-full bg-[var(--success)]/15 border border-[var(--success)]/30 flex items-center justify-center mb-6 glow-accent">
+      <div className="mx-auto h-16 w-16 rounded-[2px] bg-[var(--success)]/15 border border-[var(--success)]/30 flex items-center justify-center mb-6">
         <svg className="h-8 w-8 text-[var(--success)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
         </svg>
@@ -20,7 +20,7 @@ export default function ConfirmarePage() {
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <Link
           href="/contul-meu"
-          className="px-6 py-3 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold hover:brightness-110 transition-all glow-accent"
+          className="px-6 py-3 rounded-[2px] bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold hover:brightness-110 transition-all"
         >
           Contul meu
         </Link>

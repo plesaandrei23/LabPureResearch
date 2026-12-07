@@ -186,7 +186,7 @@ export default function CheckoutPage() {
 
       {!userId && (
         <div className="liquid-glass mb-6 p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-          <span className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-[var(--accent)] flex-shrink-0">
+          <span className="inline-flex items-center justify-center h-9 w-9 rounded-[2px] bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-[var(--accent)] flex-shrink-0">
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -288,7 +288,7 @@ export default function CheckoutPage() {
           )}
 
           <button type="submit" disabled={loading}
-            className="w-full py-3.5 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed glow-accent">
+            className="w-full py-3.5 rounded-[2px] bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
             {loading ? 'Se procesează...' : `Plasează comanda — ${total.toFixed(2)} RON`}
           </button>
 

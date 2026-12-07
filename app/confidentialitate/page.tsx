@@ -9,14 +9,15 @@ const LAST_UPDATED = '16 mai 2026'
 
 export default function ConfidentialitatePage() {
   return (
-    <div className="max-w-3xl mx-auto pt-28 pb-16 px-4 sm:px-6 lg:px-8">
-      <div className="mb-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)] mb-3 font-[family-name:var(--font-roboto-mono)]">Legal</p>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground font-[family-name:var(--font-exo)]">Politica de confidențialitate</h1>
-        <p className="mt-3 text-sm text-muted-fg">Ultima actualizare: {LAST_UPDATED}</p>
+    <div className="mx-auto max-w-[46rem] px-5 pt-28 pb-20 sm:px-8">
+      <div className="border-rule-2 mb-10 border-b pb-6">
+        <h1 className="display text-[clamp(2rem,4.4vw,3.2rem)]">
+          Politica de confidențialitate
+        </h1>
+        <p className="field mt-4">Ultima actualizare: {LAST_UPDATED}</p>
       </div>
 
-      <div className="space-y-8 text-sm text-muted-fg leading-relaxed">
+      <div className="text-ink-2 space-y-8 text-[0.9375rem] leading-relaxed">
         <section>
           <h2 className="text-lg font-semibold text-foreground mb-2 font-[family-name:var(--font-exo)]">1. Cine suntem</h2>
           <p>

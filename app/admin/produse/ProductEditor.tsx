@@ -263,7 +263,7 @@ export default function ProductEditor({ initialProducts }: { initialProducts: Pr
                 </td>
                 <td className="px-4 py-3 text-center">
                   <button onClick={() => handleToggleActive(p)}
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold transition-colors ${
+                    className={`inline-flex items-center px-2 py-0.5 rounded-[2px] text-xs font-semibold transition-colors ${
                       p.is_active ? 'bg-[var(--success)]/15 text-[var(--success)] hover:brightness-105' : 'liquid-glass text-foreground hover:brightness-105'
                     }`}>
                     {p.is_active ? 'Da' : 'Nu'}

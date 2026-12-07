@@ -21,9 +21,9 @@ export default function AdminNav() {
     return (
       <Link
         href={href}
-        className={`px-3 sm:px-4 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
+        className={`px-3 sm:px-4 py-1.5 rounded-[2px] text-sm font-medium transition-all whitespace-nowrap ${
           active
-            ? 'bg-[var(--accent)] text-[var(--accent-fg)] glow-accent'
+            ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
             : 'text-muted-fg hover:text-foreground hover:bg-[color-mix(in_oklab,var(--accent)_10%,transparent)]'
         }`}
       >
@@ -54,7 +54,7 @@ export default function AdminNav() {
         <button
           onClick={handleSignOut}
           aria-label="Ieși din cont"
-          className="flex items-center gap-1.5 px-2 sm:px-3 h-9 rounded-full text-sm text-muted-fg hover:text-[var(--destructive)] hover:bg-[color-mix(in_oklab,var(--destructive)_10%,transparent)] transition-all font-medium"
+          className="flex items-center gap-1.5 px-2 sm:px-3 h-9 rounded-[2px] text-sm text-muted-fg hover:text-[var(--destructive)] hover:bg-[color-mix(in_oklab,var(--destructive)_10%,transparent)] transition-all font-medium"
         >
           <span className="hidden sm:inline">Ieși</span>
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

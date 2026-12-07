@@ -155,7 +155,7 @@ export default function ContulMeuPage() {
                     <p className="text-xs text-muted-fg">{new Date(order.created_at).toLocaleDateString('ro-RO')}</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_COLORS[order.status] ?? 'bg-[var(--surface-2)] text-muted-fg'}`}>
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-[2px] ${STATUS_COLORS[order.status] ?? 'bg-[var(--surface-2)] text-muted-fg'}`}>
                       {STATUS_LABELS[order.status] ?? order.status}
                     </span>
                     <span className="text-sm font-bold text-foreground">{order.total_amount.toFixed(2)} RON</span>

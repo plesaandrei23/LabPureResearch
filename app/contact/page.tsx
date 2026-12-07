@@ -7,20 +7,15 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="max-w-2xl mx-auto pt-28 pb-16 px-4 sm:px-6 lg:px-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)] mb-3 font-[family-name:var(--font-roboto-mono)]">
-        Contact
-      </p>
-      <h1 className="text-4xl sm:text-5xl font-extrabold text-foreground mb-4 font-[family-name:var(--font-exo)]">
-        Vorbește cu noi.
-      </h1>
-      <p className="text-muted-fg mb-10 max-w-lg">
+    <div className="mx-auto max-w-[46rem] px-5 pt-28 pb-20 sm:px-8">
+      <h1 className="display mb-5 text-[clamp(2.2rem,5vw,3.6rem)]">Vorbește cu noi.</h1>
+      <p className="text-ink-2 mb-10 max-w-[58ch] text-[1.0625rem] leading-relaxed">
         Pentru întrebări despre produse, comenzi, certificate de analiză sau orice altă solicitare, ne poți contacta prin email sau WhatsApp.
       </p>
 
       <div className="space-y-4">
         <div className="liquid-glass p-6 flex items-start gap-4 hover:border-[var(--accent)]/40 transition-colors">
-          <div className="h-11 w-11 rounded-md bg-[var(--accent)]/15 border border-[var(--accent)]/30 flex items-center justify-center flex-shrink-0 glow-accent">
+          <div className="h-11 w-11 rounded-md bg-[var(--accent)]/15 border border-[var(--accent)]/30 flex items-center justify-center flex-shrink-0">
             <svg className="h-5 w-5 text-[var(--accent)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>

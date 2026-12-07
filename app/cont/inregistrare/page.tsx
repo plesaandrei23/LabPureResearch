@@ -56,7 +56,7 @@ export default function InregistrarePage() {
     return (
       <div className="min-h-[80vh] flex items-center justify-center pt-28 pb-12 px-4">
         <div className="w-full max-w-sm text-center">
-          <div className="mx-auto h-14 w-14 rounded-full bg-[var(--success)]/15 flex items-center justify-center mb-4">
+          <div className="mx-auto h-14 w-14 rounded-[2px] bg-[var(--success)]/15 flex items-center justify-center mb-4">
             <svg className="h-7 w-7 text-[var(--success)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>

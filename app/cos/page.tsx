@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useCart } from '@/components/CartProvider'
 import { createClient } from '@/lib/supabase'
+import { formatPurity, displayName } from '@/lib/format'
 
 export default function CosPage() {
   const { items, removeItem, updateQty, total } = useCart()
@@ -17,7 +18,7 @@ export default function CosPage() {
   if (items.length === 0) {
     return (
       <div className="max-w-2xl mx-auto pt-32 pb-24 px-4 text-center">
-        <div className="liquid-glass inline-flex items-center justify-center h-20 w-20 mx-auto mb-6 rounded-full">
+        <div className="liquid-glass inline-flex items-center justify-center h-20 w-20 mx-auto mb-6 rounded-[2px]">
           <svg className="h-9 w-9 text-muted-fg opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.3} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
@@ -28,7 +29,7 @@ export default function CosPage() {
         <p className="text-muted-fg mb-8">Adaugă produse pentru a continua cu comanda.</p>
         <Link
           href="/produse"
-          className="inline-flex items-center px-6 py-3 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold hover:brightness-110 transition-all glow-accent"
+          className="inline-flex items-center px-6 py-3 rounded-[2px] bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold hover:brightness-110 transition-all"
         >
           Explorează produsele
         </Link>
@@ -58,11 +59,11 @@ export default function CosPage() {
               <tr key={item.id} className={i !== items.length - 1 ? 'border-b border-[var(--border)]' : ''}>
                 <td className="px-6 py-5">
                   <Link href={`/produse/${item.slug}`} className="text-sm font-semibold text-foreground hover:text-[var(--accent)] transition-colors">
-                    {item.name}
+                    {displayName(item.name)}
                   </Link>
                   {item.purity && (
                     <p className="text-xs text-muted-fg mt-1 font-[family-name:var(--font-roboto-mono)]">
-                      Puritate · {item.purity}
+                      Puritate · {formatPurity(item.purity)}
                     </p>
                   )}
                 </td>
@@ -73,13 +74,13 @@ export default function CosPage() {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => updateQty(item.id, item.quantity - 1)}
-                      className="w-8 h-8 rounded-full border border-[var(--border)] flex items-center justify-center text-muted-fg hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
+                      className="w-8 h-8 rounded-[2px] border border-[var(--border)] flex items-center justify-center text-muted-fg hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
                       aria-label="Scade"
                     >−</button>
                     <span className="w-8 text-center text-sm font-semibold text-foreground font-[family-name:var(--font-roboto-mono)]">{item.quantity}</span>
                     <button
                       onClick={() => updateQty(item.id, item.quantity + 1)}
-                      className="w-8 h-8 rounded-full border border-[var(--border)] flex items-center justify-center text-muted-fg hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
+                      className="w-8 h-8 rounded-[2px] border border-[var(--border)] flex items-center justify-center text-muted-fg hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
                       aria-label="Crește"
                     >+</button>
                   </div>
@@ -123,7 +124,7 @@ export default function CosPage() {
           </div>
           <Link
             href="/checkout"
-            className="block w-full text-center py-3 px-4 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold hover:brightness-110 transition-all glow-accent"
+            className="block w-full text-center py-3 px-4 rounded-[2px] bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold hover:brightness-110 transition-all"
           >
             {loggedIn ? 'Finalizează comanda' : 'Continuă ca invitat'}
           </Link>
