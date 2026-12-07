@@ -153,14 +153,6 @@ export default function TermeniPage() {
             {' '}· WhatsApp: +40 755 266 278
           </p>
         </section>
-
-        <div className="mt-10 liquid-glass p-4">
-          <p className="text-xs text-[var(--warning)]">
-            <strong>Notă:</strong> acest document este un șablon orientativ și nu înlocuiește o
-            consultanță juridică. Recomandăm validarea de către un avocat înainte de publicare,
-            pentru a reflecta exact modelul tău de business și jurisdicția aplicabilă.
-          </p>
-        </div>
       </div>
     </div>
   )
