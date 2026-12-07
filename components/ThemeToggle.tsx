@@ -5,46 +5,49 @@ import { useTheme } from './ThemeProvider'
 export default function ThemeToggle() {
   const { theme, resolved, setTheme } = useTheme()
   const next = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light'
-  const label = theme === 'system' ? `Sistem (${resolved})` : theme === 'dark' ? 'Întunecat' : 'Luminat'
+  const label =
+    theme === 'system' ? `Sistem (${resolved})` : theme === 'dark' ? 'Întunecat' : 'Luminat'
 
   return (
     <button
       onClick={() => setTheme(next)}
-      title={`Temă: ${label}. Click pentru a schimba.`}
-      aria-label="Schimbă tema"
-      className="relative inline-flex items-center justify-center h-9 w-9 rounded-full border border-[var(--border)] bg-[var(--surface)]/60 text-[var(--foreground)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
+      title={`Temă: ${label}. Apasă pentru a schimba.`}
+      aria-label={`Schimbă tema. Curent: ${label}`}
+      className="border-rule hover:border-signal hover:text-signal inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border transition-colors"
     >
-      {theme === 'system' ? (
-        <SystemIcon />
-      ) : resolved === 'dark' ? (
-        <MoonIcon />
-      ) : (
-        <SunIcon />
-      )}
+      {theme === 'system' ? <SystemIcon /> : resolved === 'dark' ? <MoonIcon /> : <SunIcon />}
     </button>
   )
 }
 
+const stroke = {
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.6,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+}
+
 function SunIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden {...stroke}>
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M12 2.4v2.2M12 19.4v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
     </svg>
   )
 }
 function MoonIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden {...stroke}>
+      <path d="M20.6 13.4A8.6 8.6 0 1 1 10.6 3.4a6.8 6.8 0 0 0 10 10Z" />
     </svg>
   )
 }
 function SystemIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M8 20h8M12 16v4" />
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden {...stroke}>
+      <rect x="3.2" y="4.4" width="17.6" height="11.4" />
+      <path d="M8.4 19.6h7.2M12 15.8v3.8" />
     </svg>
   )
 }

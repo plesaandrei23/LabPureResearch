@@ -1,297 +1,422 @@
 @import "tailwindcss";
 
-/* ---------------------------------------------------------------------------
- * Design tokens — PeptideResearch.ro · Liquid-Glass / Modern Dark Cinema
- * -------------------------------------------------------------------------*/
+/* ===========================================================================
+ * PeptideResearch.ro — ANALYTICAL RECORD
+ *
+ * The site is the instrument's own output: a certificate of analysis rendered
+ * as an interface. Paper ground, graphite ink, hairline rules, one signal
+ * colour borrowed from the wavelength purity is actually measured at (UV),
+ * and one hazard colour that only ever means "legal boundary".
+ *
+ * Rules this file enforces:
+ *   - One ink. Contrast comes from weight and rule, never from a third hue.
+ *   - Every colour has exactly one job. No decorative accent.
+ *   - No gradients, no glows, no glass, no drop shadows as structure.
+ *   - Mono is for quantities, units, identifiers and axis labels only.
+ * ==========================================================================*/
 
 :root {
-  /* light defaults */
-  --background: #f5f7fb;
-  --surface: #ffffff;
-  --surface-2: #eef2f9;
-  --foreground: #0f172a;
-  --muted-fg: #5b6b85;
-  --border: rgba(15, 23, 42, 0.08);
-  --ring: rgba(8, 145, 178, 0.45);
+  /* --- ground -------------------------------------------------------- */
+  --ground: #edeee9;        /* the bench: lab paper stock, cool-neutral    */
+  --sheet: #f7f8f4;         /* the document itself, lighter than ground    */
+  --sheet-2: #e4e6e0;       /* recessed cell / table zebra                 */
 
-  --accent: #0891b2;
-  --accent-fg: #ffffff;
-  --accent-glow: rgba(8, 145, 178, 0.25);
+  /* Photographic plate. Deliberately does NOT invert with the theme: the
+     product photographs are shot on a light ground, so a dark cell would
+     render them as pale rectangles floating on a dark card.
+     Measured at the tile edge, the photography's own ground is 248, so the
+     plate matches it. Two earlier values (#f4f5f1 = 11 levels light, #e9e9e9
+     = 15 levels dark) each drew a hard rectangular seam down every product
+     photo; `mix-blend-multiply` on the image removes whatever residue is
+     left, since multiplying near-white by near-white is a no-op. */
+  --plate: #f8f8f8;
+  --plate-ink: #6b7076;
 
-  --accent-2: #4f46e5;
-  --accent-2-glow: rgba(79, 70, 229, 0.25);
+  /* --- ink ----------------------------------------------------------- */
+  --ink: #14161a;           /* graphite                                    */
+  --ink-2: #545a62;         /* secondary — measured, not "gray text"       */
+  --ink-3: #656b72;         /* tertiary: units, axis ticks — 4.5:1 on ground */
 
-  --destructive: #dc2626;
-  --warning: #b45309;
-  --success: #059669;
+  /* --- rules --------------------------------------------------------- */
+  --rule: #cdd0c8;          /* hairline                                    */
+  --rule-2: #a8ada2;        /* emphasised rule / table head underline      */
 
-  /* hero gradient — soft pastel mesh in light, deep navy in dark.
-     Stays rich in both modes, never flashes to plain white. */
-  --hero-bg-from: #eef6ff;     /* pale cyan-ice  */
-  --hero-bg-mid:  #efeaff;     /* pale lavender  */
-  --hero-bg-to:   #f8f5ff;     /* warm pearl     */
-  --hero-fg:      #0f172a;     /* slate-900     */
-  --hero-muted:   #475569;     /* slate-600     */
-  --hero-glow-a:  rgba(34, 211, 238, 0.32);
-  --hero-glow-b:  rgba(167, 139, 250, 0.32);
-  --hero-glow-c:  rgba(244, 114, 182, 0.20);
+  /* --- signal: UV. one job — active, measured, interactive ----------- */
+  --signal: #3a1dd1;
+  --signal-ink: #ffffff;
+  --signal-wash: #e6e2fa;   /* flat tint, never a gradient                 */
 
-  /* glass channel */
-  --glass-tint:        rgba(255, 255, 255, 0.55);   /* light mode glass */
-  --glass-tint-edge:   rgba(255, 255, 255, 0.90);
-  --glass-tint-inner:  rgba(255, 255, 255, 0.05);
-  --glass-shadow:      0 30px 60px -25px rgba(15, 23, 42, 0.25);
-  --glass-blur:        28px;
+  /* --- hazard: one job — the legal boundary and depleted stock -------- */
+  --hazard: #e8c300;
+  --hazard-ink: #14161a;
 
-  --radius: 18px;
-  --radius-pill: 999px;
-  --easing: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Softened from 2px. Enough to take the hard edge off controls and panels
+     without drifting back toward the pill-shaped world this replaced —
+     hairline mosaics (the catalogue grid) still meet square, and only the
+     outer container of a mosaic is rounded. */
+  --radius: 7px;
+  --radius-sm: 5px;
+  --hair: 1px;
+
+  /* exponential ease-out; the only curve on the site */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   color-scheme: light;
+  accent-color: var(--signal);
+  caret-color: var(--signal);
 }
 
 [data-theme="dark"] {
-  --background: #07091a;
-  --surface: #111934;
-  --surface-2: #0d1428;
-  --foreground: #f1f5fb;
-  --muted-fg: #94a3b8;
-  --border: rgba(255, 255, 255, 0.08);
-  --ring: rgba(34, 211, 238, 0.5);
+  --ground: #0f1113;
+  --sheet: #17191c;
+  --sheet-2: #202327;
 
-  --accent: #22d3ee;
-  --accent-fg: #06121a;
-  --accent-glow: rgba(34, 211, 238, 0.35);
+  --ink: #e9eae5;
+  --ink-2: #a2a8ae;
+  --ink-3: #7e858c;
 
-  --accent-2: #a78bfa;
-  --accent-2-glow: rgba(167, 139, 250, 0.35);
+  --rule: #2c2f33;
+  --rule-2: #454a50;
 
-  --hero-bg-from: #060713;
-  --hero-bg-mid:  #0b1230;
-  --hero-bg-to:   #050614;
+  --signal: #8b74ff;
+  --signal-ink: #100b25;
+  --signal-wash: #241d47;
 
-  --glass-tint:        rgba(255, 255, 255, 0.06);
-  --glass-tint-edge:   rgba(255, 255, 255, 0.28);
-  --glass-tint-inner:  rgba(255, 255, 255, 0.03);
-  --glass-shadow:      0 30px 60px -25px rgba(0, 0, 0, 0.6);
+  --hazard: #f0ce1e;
+  --hazard-ink: #14161a;
 
   color-scheme: dark;
 }
+[data-theme="dark"] .graticule { opacity: 0.9; }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
-    --background: #07091a;
-    --surface: #111934;
-    --surface-2: #0d1428;
-    --foreground: #f1f5fb;
-    --muted-fg: #94a3b8;
-    --border: rgba(255, 255, 255, 0.08);
-    --ring: rgba(34, 211, 238, 0.5);
-    --accent: #22d3ee;
-    --accent-fg: #06121a;
-    --accent-glow: rgba(34, 211, 238, 0.35);
-    --accent-2: #a78bfa;
-    --accent-2-glow: rgba(167, 139, 250, 0.35);
-    --hero-bg-from: #060713;
-    --hero-bg-mid:  #0b1230;
-    --hero-bg-to:   #050614;
-    --glass-tint:        rgba(255, 255, 255, 0.06);
-    --glass-tint-edge:   rgba(255, 255, 255, 0.28);
-    --glass-tint-inner:  rgba(255, 255, 255, 0.03);
-    --glass-shadow:      0 30px 60px -25px rgba(0, 0, 0, 0.6);
+    --ground: #0f1113;
+    --sheet: #17191c;
+    --sheet-2: #202327;
+    --ink: #e9eae5;
+    --ink-2: #a2a8ae;
+    --ink-3: #7e858c;
+    --rule: #2c2f33;
+    --rule-2: #454a50;
+    --signal: #8b74ff;
+    --signal-ink: #100b25;
+    --signal-wash: #241d47;
+    --hazard: #f0ce1e;
+    --hazard-ink: #14161a;
     color-scheme: dark;
   }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .graticule { opacity: 0.9; }
 }
 
-/* Tailwind v4 theme bridge.
-   NOTE: do NOT use `@theme inline` here. `inline` tells Tailwind to bake the
-   value at compile time, which silently drops tokens whose value is `var()`
-   (since the var can't be resolved at build time). Plain `@theme` keeps the
-   var reference, so utility classes resolve at runtime and dark mode works. */
+/* ---------------------------------------------------------------------------
+ * Tailwind v4 bridge.
+ * Plain `@theme` (never `@theme inline`) so the var() references survive to
+ * runtime and the theme attribute can actually swap them.
+ * -------------------------------------------------------------------------*/
 @theme {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-foreground: var(--foreground);
-  --color-muted-fg: var(--muted-fg);
-  --color-accent: var(--accent);
-  --color-accent-fg: var(--accent-fg);
-  --color-accent-2: var(--accent-2);
-  --color-destructive: var(--destructive);
-  --color-warning: var(--warning);
-  --color-success: var(--success);
-  --font-display: "Exo", system-ui, sans-serif;
-  --font-mono: "Roboto Mono", ui-monospace, monospace;
+  --color-ground: var(--ground);
+  --color-sheet: var(--sheet);
+  --color-sheet-2: var(--sheet-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-2: var(--rule-2);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-wash: var(--signal-wash);
+  --color-hazard: var(--hazard);
+  --color-hazard-ink: var(--hazard-ink);
+  --color-plate: var(--plate);
+  --color-plate-ink: var(--plate-ink);
+
+  --font-display: var(--ff-display);
+  --font-mono: var(--ff-mono);
 }
 
-html { scroll-behavior: smooth; }
+/* Compatibility aliases so routes not yet migrated keep rendering. */
+:root {
+  --font-exo: var(--ff-display);
+  --font-roboto-mono: var(--ff-mono);
+  /* legacy token names still referenced by inner routes */
+  --background: var(--ground);
+  --surface: var(--sheet);
+  --surface-2: var(--sheet-2);
+  --foreground: var(--ink);
+  --muted-fg: var(--ink-2);
+  --border: var(--rule);
+  --accent: var(--signal);
+  --accent-fg: var(--signal-ink);
+  --accent-2: var(--signal);
+  --warning: var(--hazard);
+  --destructive: #b3200c;
+  --success: var(--ink);
+}
+[data-theme="dark"] { --destructive: #ff6b52; }
+
+/* ===========================================================================
+ * Base
+ * ==========================================================================*/
+
+html {
+  scroll-behavior: smooth;
+  background: var(--ground);
+}
+
+/* The ground lives on <html> ONLY. An opaque background on <body> paints over
+   any negative-z-index descendant, which silently hid the graticule entirely. */
 body {
   background: transparent;
-  color: var(--foreground);
-  font-family: "Exo", system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  font-family: var(--ff-display), system-ui, -apple-system, sans-serif;
   font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* Persistent page background — fixed full viewport behind the 3D canvas.
-   Soft pastel mesh in light, deep navy in dark. The radial glows stay in
-   viewport positions while content scrolls past them. */
-.page-bg {
+/* Data is data: quantities never reflow when a digit changes. */
+[data-num], .num, table, time, output {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* --- browser surfaces: these ship with the design, not with the browser -- */
+::selection {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-2) transparent;
+}
+*::-webkit-scrollbar { width: 11px; height: 11px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--rule-2);
+  border: 3px solid var(--ground);
+  border-radius: 99px;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+a { text-underline-offset: 0.22em; text-decoration-thickness: from-font; }
+
+/* ===========================================================================
+ * Instrument primitives
+ * ==========================================================================*/
+
+/* The document sheet. Flat and ruled, softly cornered. Never a card with a
+   shadow — depth still comes from the rule, not from elevation. */
+.sheet {
+  background: var(--sheet);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--radius);
+}
+
+/* A module's header tab — the density grammar: every block declares itself. */
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  border-bottom: var(--hair) solid var(--rule);
+  background: var(--sheet-2);
+  /* Display face: a tab names a category and a stock state, neither of which
+     is a measured quantity. Mono is reserved for things that were measured. */
+  font-family: var(--ff-display), system-ui, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.tab-signal {
+  background: var(--signal);
+  color: var(--signal-ink);
+  border-bottom-color: var(--signal);
+}
+.tab-hazard {
+  background: var(--hazard);
+  color: var(--hazard-ink);
+  border-bottom-color: var(--hazard);
+}
+
+/* Field label: mono, small, tracked. Only ever labels a measured quantity. */
+.field {
+  font-family: var(--ff-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Non-data label: navigation, section and column headings. Same small tracked
+   register as `.field`, but in the display face — mono is reserved for things
+   that were actually measured or identified. */
+.label {
+  font-family: var(--ff-display), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Measured value. */
+.value {
+  font-family: var(--ff-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+/* Ruled spec row — the record's actual body. */
+.spec-row {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.42fr) 1fr;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.spec-row:last-child { border-bottom: 0; }
+
+/* Display type. Tight, heavy, no gradient, no glow. */
+.display {
+  font-family: var(--ff-display), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+
+/* Controls ---------------------------------------------------------------*/
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border: var(--hair) solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease),
+              border-color 0.18s var(--ease);
+}
+.btn:hover { background: var(--ink); color: var(--ground); }
+
+.btn-signal {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--signal-ink);
+}
+.btn-signal:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ground);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  border-color: var(--rule);
+  background: var(--sheet-2);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+.btn:disabled:hover { background: var(--sheet-2); color: var(--ink-3); }
+
+/* Hairline grid overlay — graph paper, the ground the record is drawn on. */
+.graticule {
   position: fixed;
   inset: 0;
   z-index: -10;
-  background:
-    radial-gradient(ellipse 60% 50% at 18% 18%, var(--hero-glow-a), transparent 65%),
-    radial-gradient(ellipse 65% 55% at 82% 78%, var(--hero-glow-b), transparent 65%),
-    radial-gradient(ellipse 50% 40% at 60% 30%, var(--hero-glow-c, transparent), transparent 70%),
-    linear-gradient(135deg, var(--hero-bg-from) 0%, var(--hero-bg-mid) 50%, var(--hero-bg-to) 100%);
-}
-::selection { background: var(--accent-glow); color: var(--foreground); }
-
-/* ============================================================================
- * LIQUID GLASS — Apple-style multi-layer translucent surface
- * Composition:
- *   1. backdrop-filter blur+saturate (refracts what's behind)
- *   2. layered gradient fill (tint + inner highlight)
- *   3. 1px gradient border (specular edge highlight)
- *   4. inset top highlight + soft drop shadow (depth)
- * ==========================================================================*/
-
-.liquid-glass {
-  position: relative;
-  background:
-    linear-gradient(135deg, var(--glass-tint-edge), transparent 35%),
-    linear-gradient(180deg, var(--glass-tint) 0%, var(--glass-tint-inner) 100%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  border: 1px solid var(--border);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-tint-edge),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.05),
-    var(--glass-shadow);
-  border-radius: var(--radius);
-}
-
-/* specular highlight gradient border (sits above .liquid-glass background) */
-.liquid-glass::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg,
-    var(--glass-tint-edge) 0%,
-    transparent 30%,
-    transparent 70%,
-    var(--glass-tint-edge) 100%);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-          mask-composite: exclude;
   pointer-events: none;
-  opacity: 0.6;
+  background-image:
+    linear-gradient(to right, var(--rule) var(--hair), transparent var(--hair)),
+    linear-gradient(to bottom, var(--rule) var(--hair), transparent var(--hair));
+  background-size: 96px 96px;
+  /* Full strength: the landing page's 3D backdrop draws the same grid at the
+     same pitch, and a mismatched weight makes the handoff visible as the
+     stage fades out. */
+  opacity: 1;
+  mask-image: radial-gradient(ellipse 120% 80% at 50% 0%, #000 20%, transparent 78%);
 }
 
-.liquid-glass-strong {
-  --glass-blur: 40px;
-}
-
-.liquid-glass-pill {
-  border-radius: var(--radius-pill);
-}
-
-/* ============================================================================
- * Hero — always-rich background that never flashes to plain white
+/* ===========================================================================
+ * Legacy shims.
+ *
+ * Routes not yet hand-migrated still carry the old glass class names. Rather
+ * than leave half the site in the discarded world, the old names are
+ * redefined as the new world's primitives: flat, ruled, square. Nothing here
+ * introduces a gradient, a blur, or a glow.
  * ==========================================================================*/
 
-.hero-surface {
-  position: relative;
-  isolation: isolate;
-  background:
-    radial-gradient(ellipse 60% 50% at 18% 18%, var(--hero-glow-a), transparent 65%),
-    radial-gradient(ellipse 65% 55% at 82% 78%, var(--hero-glow-b), transparent 65%),
-    radial-gradient(ellipse 50% 40% at 60% 30%, var(--hero-glow-c, transparent), transparent 70%),
-    linear-gradient(135deg, var(--hero-bg-from) 0%, var(--hero-bg-mid) 50%, var(--hero-bg-to) 100%);
-  color: var(--hero-fg);
-}
-.hero-surface .hero-muted { color: var(--hero-muted); }
-
-/* Subtle animated noise/grain overlay for premium feel */
-.hero-surface::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255,255,255,0.012) 0,
-      rgba(255,255,255,0.012) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-  mix-blend-mode: overlay;
-  opacity: 0.6;
-  z-index: 0;
-}
-
-/* ============================================================================
- * Utilities
- * ==========================================================================*/
-
-.text-gradient {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.glow-accent {
-  box-shadow:
-    0 0 0 1px var(--border),
-    0 10px 40px -10px var(--accent-glow);
-}
-
-/* legacy .glass alias points at liquid-glass via composition */
+.liquid-glass,
 .glass {
   position: relative;
-  background:
-    linear-gradient(135deg, var(--glass-tint-edge), transparent 35%),
-    linear-gradient(180deg, var(--glass-tint) 0%, var(--glass-tint-inner) 100%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  border: 1px solid var(--border);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-tint-edge),
-    var(--glass-shadow);
+  background: var(--sheet);
+  border: var(--hair) solid var(--rule);
   border-radius: var(--radius);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+.liquid-glass::before,
+.glass::before { content: none; }
+.liquid-glass-strong { background: var(--sheet); }
+.liquid-glass-pill { border-radius: var(--radius); }
+
+/* Emphasis comes from weight, never from a gradient fill. */
+.text-gradient {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--ink);
+  font-weight: 700;
 }
 
-.ambient-blob {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(80px);
-  opacity: 0.55;
-  pointer-events: none;
-  will-change: transform;
+/* A real elevation: offset plus blur. Not a zero-offset colour halo. */
+.glow-accent {
+  box-shadow: 0 2px 10px -4px color-mix(in srgb, var(--ink) 45%, transparent);
 }
-@keyframes drift-a {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50%      { transform: translate3d(40px, -30px, 0) scale(1.1); }
+
+.page-bg, .hero-surface::after, .ambient-blob { display: none; }
+.hero-surface { background: none; color: inherit; }
+
+/* ===========================================================================
+ * Motion — one authored moment, from an already-visible default.
+ * ==========================================================================*/
+
+@keyframes trace-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
 }
-@keyframes drift-b {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50%      { transform: translate3d(-50px, 40px, 0) scale(0.95); }
-}
-.ambient-blob.a { animation: drift-a 14s var(--easing) infinite; }
-.ambient-blob.b { animation: drift-b 18s var(--easing) infinite; }
+
+/* The reveal is a plotter drawing the line, not a card fading up. */
+.trace { animation: trace-in 0.7s var(--ease) both; }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
   }
 }

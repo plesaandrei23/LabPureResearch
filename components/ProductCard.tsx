@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { motion } from 'motion/react'
-import { useCart } from './CartProvider'
 import { useState } from 'react'
+import { useCart } from './CartProvider'
+import { formatPurity, displayName } from '@/lib/format'
 
 type Product = {
   id: string
@@ -18,10 +18,16 @@ type Product = {
   image_url: string | null
 }
 
+/**
+ * A catalog module, not a card: square corners, hairline rules shared with its
+ * neighbours, a header tab that declares what the block is, and the facts a
+ * buyer actually compares stacked in a fixed reading order.
+ */
 export default function ProductCard({ product }: { product: Product }) {
   const { addItem, items } = useCart()
   const [added, setAdded] = useState(false)
-  const inCart = items.some(i => i.id === product.id)
+  const inCart = items.some((i) => i.id === product.id)
+  const outOfStock = product.stock === 0
 
   function handleAdd() {
     addItem({
@@ -32,69 +38,103 @@ export default function ProductCard({ product }: { product: Product }) {
       purity: product.purity,
     })
     setAdded(true)
-    setTimeout(() => setAdded(false), 1500)
+    setTimeout(() => setAdded(false), 1600)
   }
 
   return (
-    <motion.div
-      whileHover={{ y: -6 }}
-      transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-      className="liquid-glass group relative p-4 flex flex-col overflow-hidden hover:border-[var(--accent)]/40 hover:shadow-[0_30px_70px_-25px_var(--accent-glow)] transition-[border-color,box-shadow] duration-300"
-    >
-      {/* glow ring on hover */}
-      <div aria-hidden className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-           style={{ background: 'radial-gradient(circle at 50% 0%, var(--accent-glow), transparent 60%)' }} />
+    <article className="border-rule bg-sheet group relative flex flex-col border-r border-b">
+      <div className={outOfStock ? 'tab tab-hazard' : 'tab'}>
+        <span className="truncate">{product.category || 'Peptidă'}</span>
+        <span className="ml-auto">{outOfStock ? 'Epuizat' : 'În stoc'}</span>
+      </div>
 
-      <Link href={`/produse/${product.slug}`} className="block relative">
-        <div className="relative h-44 bg-[var(--surface-2)] rounded-md flex items-center justify-center mb-4 overflow-hidden">
+      <Link
+        href={`/produse/${product.slug}`}
+        className="focus-visible:outline-signal block focus-visible:outline-2 focus-visible:-outline-offset-2"
+      >
+        <div className="border-rule bg-plate relative aspect-square border-b">
           {product.image_url ? (
             <Image
               src={product.image_url}
               alt={product.name}
               fill
-              className="object-contain p-4 transition-transform duration-500 group-hover:scale-105"
+              className="object-contain mix-blend-multiply p-5 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             />
           ) : (
-            <svg className="h-14 w-14 text-[var(--muted-fg)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-            </svg>
+            <div className="text-plate-ink flex h-full items-center justify-center">
+              <svg
+                className="h-8 w-8"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.2"
+                aria-hidden
+              >
+                <path d="M9 2h6M10 2v5.2L5.6 18.4A2.4 2.4 0 0 0 7.8 22h8.4a2.4 2.4 0 0 0 2.2-3.6L14 7.2V2" />
+                <path d="M7.4 14h9.2" />
+              </svg>
+            </div>
           )}
         </div>
-        <h3 className="text-sm font-semibold text-foreground group-hover:text-[var(--accent)] transition-colors">
-          {product.name}
-        </h3>
-        {product.purity && (
-          <p className="mt-1 text-xs text-muted-fg font-[family-name:var(--font-roboto-mono)]">
-            Puritate · {product.purity}
-          </p>
-        )}
+
+        <div className="px-3.5 pt-3.5 pb-2">
+          <h3 className="group-hover:text-signal text-[0.875rem] leading-snug font-semibold tracking-tight transition-colors">
+            {displayName(product.name)}
+          </h3>
+        </div>
       </Link>
 
-      <div className="mt-auto pt-4 flex items-center justify-between relative">
-        <span className="text-lg font-bold text-foreground font-[family-name:var(--font-roboto-mono)]">
-          {product.price.toFixed(2)} <span className="text-xs text-muted-fg">RON</span>
-        </span>
-        {product.stock > 0 ? (
-          <span className="text-[10px] text-[var(--success)] font-semibold uppercase tracking-wider">În stoc</span>
-        ) : (
-          <span className="text-[10px] text-[var(--destructive)] font-semibold uppercase tracking-wider">Epuizat</span>
-        )}
-      </div>
+      <dl className="mt-auto px-3.5 pb-3.5">
+        <div className="border-rule flex items-baseline justify-between border-b py-1.5">
+          <dt className="field">Puritate</dt>
+          <dd className="value text-[0.75rem]">{formatPurity(product.purity) ?? '—'}</dd>
+        </div>
+        <div className="flex items-baseline justify-between py-2">
+          <dt className="field">Preț</dt>
+          <dd className="value text-[1.0625rem] font-semibold">
+            {product.price.toFixed(2)}
+            <span className="text-ink-3 ml-1 text-[0.6875rem] font-medium">RON</span>
+          </dd>
+        </div>
 
-      <button
-        onClick={handleAdd}
-        disabled={product.stock === 0}
-        className={`mt-3 w-full py-2 px-4 rounded-md text-sm font-medium transition-all duration-200 relative ${
-          added
-            ? 'bg-[var(--success)] text-white'
-            : inCart
-            ? 'bg-[var(--surface-2)] text-[var(--accent)] border border-[var(--accent)]/40 hover:border-[var(--accent)]'
-            : 'bg-[var(--accent)] text-[var(--accent-fg)] hover:brightness-110 disabled:bg-[var(--surface-2)] disabled:text-[var(--muted-fg)] disabled:cursor-not-allowed glow-accent'
-        }`}
-      >
-        {added ? '✓ Adăugat' : inCart ? 'În coș' : 'Adaugă în coș'}
-      </button>
-    </motion.div>
+        <button
+          onClick={handleAdd}
+          disabled={outOfStock}
+          // Signal-filled per client direction; `.btn-signal:hover` inverts
+          // to ink-on-ground, which reads black in light mode and white in
+          // dark, as asked.
+          className="btn btn-signal mt-1.5 h-9 w-full px-3 text-[0.8125rem]"
+        >
+          {added ? (
+            <>
+              <Check />
+              Adăugat
+            </>
+          ) : inCart ? (
+            'În coș'
+          ) : outOfStock ? (
+            'Indisponibil'
+          ) : (
+            'Adaugă în coș'
+          )}
+        </button>
+      </dl>
+    </article>
+  )
+}
+
+function Check() {
+  return (
+    <svg
+      className="h-3.5 w-3.5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      aria-hidden
+    >
+      <path d="M4 12.5l5.2 5.2L20 6.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
