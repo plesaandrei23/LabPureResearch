@@ -5,6 +5,22 @@ import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 
+function NavLink({ href, label, pathname }: { href: string; label: string; pathname: string }) {
+  const active = pathname.startsWith(href)
+  return (
+    <Link
+      href={href}
+      className={`px-3 sm:px-4 py-1.5 rounded-[2px] text-sm font-medium transition-all whitespace-nowrap ${
+        active
+          ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+          : 'text-muted-fg hover:text-foreground hover:bg-[color-mix(in_oklab,var(--accent)_10%,transparent)]'
+      }`}
+    >
+      {label}
+    </Link>
+  )
+}
+
 export default function AdminNav() {
   const pathname = usePathname()
   const router = useRouter()
@@ -14,22 +30,6 @@ export default function AdminNav() {
     await supabase.auth.signOut()
     router.push('/')
     router.refresh()
-  }
-
-  function NavLink({ href, label }: { href: string; label: string }) {
-    const active = pathname.startsWith(href)
-    return (
-      <Link
-        href={href}
-        className={`px-3 sm:px-4 py-1.5 rounded-[2px] text-sm font-medium transition-all whitespace-nowrap ${
-          active
-            ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-            : 'text-muted-fg hover:text-foreground hover:bg-[color-mix(in_oklab,var(--accent)_10%,transparent)]'
-        }`}
-      >
-        {label}
-      </Link>
-    )
   }
 
   return (
@@ -46,8 +46,8 @@ export default function AdminNav() {
 
         {/* Center: tabs */}
         <nav className="flex items-center gap-1">
-          <NavLink href="/admin/comenzi" label="Comenzi" />
-          <NavLink href="/admin/produse" label="Produse" />
+          <NavLink href="/admin/comenzi" label="Comenzi" pathname={pathname} />
+          <NavLink href="/admin/produse" label="Produse" pathname={pathname} />
         </nav>
 
         {/* Right: sign-out (icon only on mobile) */}

@@ -2,6 +2,10 @@ import { redirect } from 'next/navigation'
 import { createServerSupabase } from '@/lib/supabase-server'
 import OrderActions from './OrderActions'
 import OrdersToolbar from './OrdersToolbar'
+import type { Database } from '@/lib/supabase'
+
+type Tables = Database['public']['Tables']
+type OrderWithItems = Tables['orders']['Row'] & { order_items: Tables['order_items']['Row'][] | null }
 
 const PAGE_SIZE = 10
 
@@ -82,14 +86,14 @@ export default async function AdminComenziPage({
 
   const { data: orders, count } = await query
   const total = count ?? 0
-  const list = (orders as any[]) ?? []
+  const list = (orders as OrderWithItems[] | null) ?? []
 
   // ── Per-status counts for the filter pills (separate aggregate query) ─
   const statusCountsResult = await supabase
     .from('orders')
     .select('status', { count: 'exact', head: false })
   const counts: Record<string, number> = { all: statusCountsResult.count ?? 0 }
-  for (const row of (statusCountsResult.data as any[] | null) ?? []) {
+  for (const row of (statusCountsResult.data as { status: string }[] | null) ?? []) {
     counts[row.status] = (counts[row.status] ?? 0) + 1
   }
 
@@ -134,7 +138,7 @@ export default async function AdminComenziPage({
             const date = new Date(order.created_at).toLocaleDateString('ro-RO', {
               day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
             })
-            const itemCount = (order.order_items as any[])?.length ?? 0
+            const itemCount = order.order_items?.length ?? 0
             return (
               <article key={order.id} className="liquid-glass p-4 sm:p-5">
                 {/* Header: shortId + status + date */}
@@ -194,7 +198,7 @@ export default async function AdminComenziPage({
                     </span>
                   </summary>
                   <ul className="mt-2 space-y-1">
-                    {(order.order_items as any[]).map((item, i) => (
+                    {(order.order_items ?? []).map((item, i) => (
                       <li key={i} className="flex justify-between text-sm gap-3">
                         <span className="text-foreground truncate">{item.product_name} × {item.quantity}</span>
                         <span className="text-muted-fg font-[family-name:var(--font-roboto-mono,monospace)] whitespace-nowrap">

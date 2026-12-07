@@ -27,10 +27,14 @@ export default function OrdersToolbar({ total, page, pageSize, status, sort, q, 
   const router = useRouter()
   const sp = useSearchParams()
   const [search, setSearch] = useState(q)
+  const [syncedQ, setSyncedQ] = useState(q)
   const [isPending, startTransition] = useTransition()
 
   // Keep local search synced if user nav'd via back/forward
-  useEffect(() => { setSearch(q) }, [q])
+  if (q !== syncedQ) {
+    setSyncedQ(q)
+    setSearch(q)
+  }
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
 
